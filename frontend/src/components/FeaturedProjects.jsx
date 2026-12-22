@@ -1,7 +1,8 @@
-import { ArrowUpRight, Github } from 'lucide-react'
+import { Github } from 'lucide-react'
 import { siteData } from '../data/siteData'
 import { useApiData } from '../hooks/useApiData'
 import { fetchFeaturedProjects } from '../services/portfolioApi'
+import ProjectLinks from './ProjectLinks'
 import SectionHeading from './SectionHeading'
 
 const colors = [
@@ -10,10 +11,13 @@ const colors = [
   'bg-emerald-50 text-emerald-700',
 ]
 
+// The home page features the first six projects.
+const featuredFallback = siteData.projects.slice(0, 6)
+
 export default function FeaturedProjects() {
-  const { data: projects, loading } = useApiData(
+  const { data: projects } = useApiData(
     fetchFeaturedProjects,
-    siteData.projects,
+    featuredFallback,
     'featured projects',
   )
 
@@ -37,26 +41,21 @@ export default function FeaturedProjects() {
           </a>
         </div>
 
-        {loading ? (
-          <p className="mt-12 text-sm text-slate-500">
-            Loading projects...
-          </p>
-        ) : projects.length === 0 ? (
-          <p className="mt-12 text-sm text-slate-500">
-            No projects have been added yet.
-          </p>
-        ) : (
-          <div className="mt-12 grid gap-5 lg:grid-cols-3">
+          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project, index) => (
-              <article key={project.name} className="project-card">
+              <article key={project.name} className="project-card flex flex-col">
                 <div
-                  className={`flex aspect-[16/10] items-center justify-center rounded-xl ${
+                  className={`flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl border border-slate-100 ${
                     colors[index % colors.length]
                   }`}
                 >
-                  <span className="font-display text-7xl font-extrabold tracking-[-.08em] opacity-70">
-                    {project.mark}
-                  </span>
+                  {project.image ? (
+                    <img src={project.image.src} alt={project.image.alt} width="960" height="600" loading="lazy" className="h-full w-full object-cover object-left-top" />
+                  ) : (
+                    <span aria-hidden="true" className="font-display text-7xl font-extrabold tracking-[-.08em] opacity-70">
+                      {project.mark}
+                    </span>
+                  )}
                 </div>
 
                 <p className="mt-6 text-[11px] font-extrabold uppercase tracking-[.16em] text-blue-700">
@@ -67,7 +66,7 @@ export default function FeaturedProjects() {
                   {project.name}
                 </h3>
 
-                <p className="mt-3 min-h-[96px] text-sm leading-6 text-slate-600">
+                <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">
                   {project.description}
                 </p>
 
@@ -82,21 +81,10 @@ export default function FeaturedProjects() {
                   ))}
                 </div>
 
-                {project.href !== '#' && (
-                  <a
-                    href={project.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-slate-900 transition hover:text-blue-700"
-                  >
-                    {project.label}
-                    <ArrowUpRight size={16} />
-                  </a>
-                )}
+                <ProjectLinks project={project} />
               </article>
             ))}
           </div>
-        )}
       </div>
     </section>
   )

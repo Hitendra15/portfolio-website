@@ -5,6 +5,7 @@ import Hero from './components/Hero'
 import TrustStrip from './components/TrustStrip'
 import Services from './components/Services'
 import FeaturedProjects from './components/FeaturedProjects'
+import ExperiencePreview from './components/ExperiencePreview'
 import AboutPreview from './components/AboutPreview'
 import ContactCTA from './components/ContactCTA'
 import Footer from './components/Footer'
@@ -15,13 +16,20 @@ import ExperiencePage from './pages/ExperiencePage'
 import ContactPage from './pages/ContactPage'
 
 function HomePage() {
-  return <><Hero /><TrustStrip /><Services /><FeaturedProjects /><AboutPreview /><ContactCTA /></>
+  return <><Hero /><TrustStrip /><ExperiencePreview /><FeaturedProjects /><Services /><AboutPreview /><ContactCTA /></>
 }
+
+const pageTitles = { '/about': 'About', '/services': 'Services', '/projects': 'Projects', '/experience': 'Experience', '/contact': 'Contact' }
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
   useEffect(() => { setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'instant' }) }, [location.pathname])
+
+  useEffect(() => {
+    const page = pageTitles[location.pathname.replace(/\/+$/, '')]
+    document.title = page ? `${page} | Hitendra Marathe` : 'Hitendra Marathe | Python Backend Developer'
+  }, [location.pathname])
 
   return (
     <div className="min-h-screen bg-white text-slate-900">

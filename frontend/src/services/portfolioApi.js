@@ -1,4 +1,5 @@
 import { apiGet, apiPost } from './api'
+import { cleanUrl, screenshotFor } from '../data/projectMedia'
 
 // DRF returns a plain list, or { results: [...] } if pagination is enabled later.
 const toList = (data) => (Array.isArray(data) ? data : data?.results ?? [])
@@ -13,7 +14,8 @@ function formatMonth(isoDate) {
 }
 
 function mapProject(project) {
-  const href = project.github_url || project.live_url || '#'
+  const liveHref = cleanUrl(project.live_url)
+  const href = cleanUrl(project.github_url) || liveHref || '#'
 
   return {
     name: project.name,
@@ -22,6 +24,8 @@ function mapProject(project) {
     detail: project.detail || project.description,
     stack: project.technologies || [],
     href,
+    liveHref,
+    image: screenshotFor(project.github_url),
     label: project.github_url
       ? 'View repository'
       : project.live_url

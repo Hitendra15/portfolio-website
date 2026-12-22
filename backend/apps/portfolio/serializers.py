@@ -1,12 +1,19 @@
 
 from rest_framework import serializers
 from .models import (
+    SiteProfile,
     Project,
     Service,
     SkillCategory,
     Experience,
     Education,
 )
+
+
+class SiteProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SiteProfile
+        exclude = ["id", "updated_at"]
 
 
 class ProjectSerializer(serializers.ModelSerializer):

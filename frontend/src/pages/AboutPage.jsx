@@ -1,16 +1,16 @@
-import { ArrowUpRight, GraduationCap, MapPin, UserRound } from 'lucide-react'
+import About from '../components/About'
+import Education from '../components/Education'
 import PageIntro from '../components/PageIntro'
-import SectionHeading from '../components/SectionHeading'
-import { siteData } from '../data/siteData'
-import { useApiData } from '../hooks/useApiData'
-import { fetchEducation, fetchSkills } from '../services/portfolioApi'
+import ResumeLink from '../components/ResumeLink'
+import Skills from '../components/Skills'
 
 export default function AboutPage() {
-  const { data: skills } = useApiData(fetchSkills, siteData.skills, 'skills')
-  const { data: education } = useApiData(fetchEducation, siteData.education, 'education')
-  return <><PageIntro eyebrow="About me" title="A backend developer focused on useful, dependable software." description="I'm Hitendra Marathe, a Python backend developer based in Pune, India. I enjoy turning business requirements into clear workflows, reliable backend logic and maintainable applications." />
-    <section className="section-pad"><div className="container-shell grid gap-12 lg:grid-cols-[.8fr_1.2fr]"><aside className="about-profile-card"><div className="overflow-hidden rounded-2xl"><img src="/hitendra-marathe.jpeg" alt="Hitendra Marathe" className="aspect-square w-full origin-[47%_22%] scale-[1.7] object-cover object-top" /></div><h2 className="mt-5 font-display text-2xl font-extrabold">Hitendra Marathe</h2><p className="mt-2 text-sm text-slate-500">Python Backend Developer</p><div className="mt-6 space-y-3 text-sm text-slate-600"><p className="flex items-center gap-2"><MapPin size={16} className="text-blue-700" /> {siteData.location}</p><p className="flex items-center gap-2"><UserRound size={16} className="text-blue-700" /> 3+ years of software development experience</p></div><a className="button-secondary mt-7 w-full" href={siteData.resume} download={siteData.resumeFileName}>Download resume <ArrowUpRight size={15} /></a></aside>
-      <div><SectionHeading eyebrow="My story" title="From PHP application development to Python backend engineering." /><div className="mt-6 space-y-4 text-sm leading-7 text-slate-600"><p>My professional journey started with PHP development, where I worked with CodeIgniter and Laravel on business web applications. That experience gave me a practical understanding of application workflows, databases and delivering features against real requirements.</p><p>I've since focused on Python and Django, building backend functionality and working with PostgreSQL, Celery and Django REST Framework. I value readable code, sensible data models, clear permissions and predictable application behaviour.</p><p>My goal is to keep growing as a backend engineer while helping teams and clients build software that solves genuine problems.</p></div><div className="mt-9 rounded-2xl border border-slate-200 p-6"><div className="flex items-center gap-3"><GraduationCap className="text-blue-700" /><div><p className="font-display font-extrabold text-slate-900">{education.degree}</p><p className="mt-1 text-xs text-slate-500">{education.institute} · {education.period}</p></div></div></div></div></div></section>
-    <section className="section-pad bg-slate-50"><div className="container-shell"><SectionHeading eyebrow="Technical toolkit" title="Tools I use to build and support applications." description="A practical mix of backend frameworks, databases and development tools." /><div className="mt-10 grid gap-4 sm:grid-cols-2">{skills.map((group) => <article className="skill-card" key={group.title}><h3 className="font-display font-extrabold text-slate-900">{group.title}</h3><div className="mt-4 flex flex-wrap gap-2">{group.items.map((skill) => <span className="skill-chip" key={skill}>{skill}</span>)}</div></article>)}</div></div></section>
-  </>
+  return (
+    <>
+      <PageIntro title="From PHP applications to Django backends" description="How I got here, how I approach backend work, and the tools I use." />
+      <About title="My background" action={<ResumeLink />} />
+      <Skills />
+      <Education />
+    </>
+  )
 }

@@ -1,12 +1,29 @@
-import { ArrowUpRight, Github } from 'lucide-react'
 import PageIntro from '../components/PageIntro'
-import ProjectLinks from '../components/ProjectLinks'
-import { highlightsFor } from '../data/projectMedia'
+import ProjectCard from '../components/ProjectCard'
 import { siteData } from '../data/siteData'
 import { useApiData } from '../hooks/useApiData'
+import { useProfile } from '../hooks/useProfile'
 import { fetchProjects } from '../services/portfolioApi'
-const shades = ['project-blue', 'project-violet', 'project-green']
+
 export default function ProjectsPage() {
   const { data: projects } = useApiData(fetchProjects, siteData.projects, 'projects')
-  return <><PageIntro eyebrow="Projects" title="Selected backend and full-stack projects." description="A closer look at projects that reflect my experience with Django, API design, authentication, data modelling and business workflows." action={false} /><section className="section-pad"><div className="container-shell grid gap-6 lg:grid-cols-2">{projects.map((project, i) => <article className="project-detail-card flex flex-col" key={project.name}>{project.image ? <img src={project.image.src} alt={project.image.alt} width="960" height="600" loading="lazy" className="aspect-[16/10] w-full border-b border-slate-100 object-cover object-left-top" /> : <div aria-hidden="true" className={`project-art aspect-[16/10] ${shades[i % shades.length]}`}><span>{project.mark}</span></div>}<div className="flex flex-1 flex-col p-6 sm:p-8"><p className="mb-2 text-[11px] font-extrabold uppercase tracking-[.16em] text-blue-700">{project.category}</p><h2 className="font-display text-2xl font-extrabold tracking-tight">{project.name}</h2><p className="mt-3 text-sm leading-7 text-slate-600">{project.description}</p>{highlightsFor(project.href).length > 0 && <ul className="mt-4 space-y-2">{highlightsFor(project.href).map((item) => <li key={item} className="flex gap-2 text-sm leading-6 text-slate-600"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />{item}</li>)}</ul>}<div className="mt-auto flex flex-wrap gap-2 pt-5">{project.stack.map(tag => <span className="skill-chip" key={tag}>{tag}</span>)}</div><ProjectLinks project={project} /></div></article>)}</div><div className="container-shell mt-12 rounded-2xl bg-slate-950 p-8 text-white sm:p-10"><div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center"><div><p className="text-xs font-extrabold uppercase tracking-[.18em] text-blue-300">More code</p><h2 className="mt-3 font-display text-2xl font-extrabold">Explore my GitHub profile.</h2><p className="mt-2 text-sm text-slate-300">Browse repositories and follow my backend development journey.</p></div><a href={siteData.github} target="_blank" rel="noreferrer" className="button-light"><Github size={17} /> GitHub profile <ArrowUpRight size={16} /></a></div></div></section></>
+  const { github } = useProfile()
+  const [lead, ...rest] = projects
+
+  return (
+    <>
+      <PageIntro title="Projects" description="Personal projects built to practise real backend problems: permissions, payments, real-time messaging and background work." />
+      <section className="section">
+        <div className="shell">
+          {lead && <ProjectCard project={lead} lead />}
+          <div className="mt-16 grid gap-x-12 gap-y-16 md:grid-cols-2">
+            {rest.map((project) => <ProjectCard key={project.name} project={project} detailed />)}
+          </div>
+          <p className="mt-16 border-t border-line pt-8 text-muted">
+            More code is on <a href={github} target="_blank" rel="noreferrer" className="font-medium text-accent underline underline-offset-4">my GitHub profile</a>.
+          </p>
+        </div>
+      </section>
+    </>
+  )
 }

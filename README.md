@@ -21,10 +21,11 @@ This is the source code for my personal portfolio. A React single-page applicati
 
 ## Features
 
-- **API-driven content:** projects, services, skills, experience and education are stored in PostgreSQL and managed through the Django admin
+- **API-driven content:** profile, projects, services, skills, experience and education are stored in PostgreSQL and managed through the Django admin
+- **Light and dark themes:** follow the system setting, with a toggle that remembers the choice
 - **Static fallback:** the frontend shows bundled data if the API is unreachable
 - **Contact form:** server-side validation, field-level error messages and per-IP rate limiting (10 submissions per hour by default)
-- **Repeatable seeding:** one command loads the initial content and can be run again without creating duplicates
+- **Repeatable seeding:** one command loads the initial content and can be run again without creating duplicates (it resets seeded rows to their original text)
 - **Environment-based configuration:** secrets, hosts, CORS origins and database settings stay out of the code
 - **Automated tests:** cover the portfolio endpoints, contact form and seed command
 
@@ -127,6 +128,7 @@ The site runs at `http://localhost:5173`.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
+| `GET` | `/api/profile/` | Introduction, contact links, photo and resume paths |
 | `GET` | `/api/projects/` | List active projects; add `?featured=true` for featured only |
 | `GET` | `/api/projects/<slug>/` | Retrieve one project |
 | `GET` | `/api/services/` | List services |

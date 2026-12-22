@@ -1,8 +1,11 @@
 
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import (
+    SiteProfile,
     Project,
     Service,
     SkillCategory,
@@ -11,12 +14,23 @@ from .models import (
 )
 
 from .serializers import (
+    SiteProfileSerializer,
     ProjectSerializer,
     ServiceSerializer,
     SkillCategorySerializer,
     ExperienceSerializer,
     EducationSerializer,
 )
+
+
+class SiteProfileAPIView(APIView):
+    """Returns the site profile, or an empty object if none has been added yet."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        profile = SiteProfile.objects.first()
+        return Response(SiteProfileSerializer(profile).data if profile else {})
 
 
 class ProjectListAPIView(generics.ListAPIView):

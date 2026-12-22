@@ -1,27 +1,48 @@
-import { ArrowUpRight, Menu, X } from 'lucide-react'
-import { NavLink, Link, useLocation } from 'react-router-dom'
+import { Menu, Moon, Sun, X } from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
 import { siteData } from '../data/siteData'
+import { useProfile } from '../hooks/useProfile'
+import { useTheme } from '../hooks/useTheme'
+import ResumeLink from './ResumeLink'
+
+const linkClass = ({ isActive }) =>
+  `font-medium transition-colors ${isActive ? 'text-accent' : 'text-muted hover:text-ink'}`
 
 export default function Header({ menuOpen, setMenuOpen }) {
-  const location = useLocation()
-  const active = (href) => href === '/' ? location.pathname === '/' : location.pathname.startsWith(href)
+  const { name } = useProfile()
+  const { theme, toggle } = useTheme()
+
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur-xl">
-      <div className="container-shell flex min-h-[76px] items-center justify-between gap-4">
-        <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="Hitendra Marathe home">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 font-display text-sm font-extrabold tracking-tight text-white">HM</span>
-          <span className="font-display text-[15px] font-extrabold tracking-tight text-slate-950">Hitendra Marathe<span className="text-blue-600">.</span></span>
-        </Link>
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
-          {siteData.navigation.map((item) => <NavLink key={item.href} to={item.href} end={item.href === '/'} className={() => `text-[13px] font-bold transition ${active(item.href) ? 'text-blue-700' : 'text-slate-600 hover:text-blue-700'}`}>{item.label}</NavLink>)}
+    <header className="sticky top-0 z-50 border-b border-line bg-bg">
+      <div className="shell flex h-[68px] items-center justify-between gap-4">
+        <Link to="/" className="text-lg font-semibold tracking-tight">{name}</Link>
+
+        <nav className="hidden items-center gap-7 text-base md:flex" aria-label="Main navigation">
+          {siteData.navigation.map((item) => (
+            <NavLink key={item.href} to={item.href} className={linkClass}>{item.label}</NavLink>
+          ))}
         </nav>
-        <div className="flex items-center gap-2 max-lg:hidden">
-          <a href={siteData.resume} download={siteData.resumeFileName} className="button-secondary">Resume</a>
-          <Link to="/contact" className="button-primary">Let's talk <ArrowUpRight size={16} /></Link>
+
+        <div className="flex items-center gap-1">
+          <button type="button" className="icon-btn" onClick={toggle} aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}>
+            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+          <button type="button" className="icon-btn md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-menu">
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
-        <button className="rounded-lg border border-slate-200 p-2 text-slate-700 lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
       </div>
-      {menuOpen && <nav className="border-t border-slate-100 bg-white px-6 py-5 lg:hidden" aria-label="Mobile navigation"><div className="container-shell flex flex-col gap-4">{siteData.navigation.map((item) => <NavLink key={item.href} to={item.href} end={item.href === '/'} className={() => `text-sm font-bold ${active(item.href) ? 'text-blue-700' : 'text-slate-700'}`}>{item.label}</NavLink>)}<Link to="/contact" className="button-primary mt-1 w-fit">Let's talk <ArrowUpRight size={16} /></Link></div></nav>}
+
+      {menuOpen && (
+        <nav id="mobile-menu" className="border-t border-line md:hidden" aria-label="Mobile navigation">
+          <div className="shell flex flex-col py-3">
+            {siteData.navigation.map((item) => (
+              <NavLink key={item.href} to={item.href} className={(state) => `${linkClass(state)} py-3`}>{item.label}</NavLink>
+            ))}
+            <div className="py-3"><ResumeLink /></div>
+          </div>
+        </nav>
+      )}
     </header>
   )
 }

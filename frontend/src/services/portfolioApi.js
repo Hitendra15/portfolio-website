@@ -1,5 +1,5 @@
 import { apiGet, apiPost } from './api'
-import { cleanUrl, screenshotFor } from '../data/projectMedia'
+import { siteData } from '../data/siteData'
 
 // DRF returns a plain list, or { results: [...] } if pagination is enabled later.
 const toList = (data) => (Array.isArray(data) ? data : data?.results ?? [])
@@ -13,30 +13,56 @@ function formatMonth(isoDate) {
   })
 }
 
+/** Remove tracking parameters such as ?utm_source=... from a link. */
+function cleanUrl(url) {
+  if (!url) return ''
+  try {
+    const parsed = new URL(url)
+    for (const key of [...parsed.searchParams.keys()]) {
+      if (key.startsWith('utm_')) parsed.searchParams.delete(key)
+    }
+    return parsed.toString()
+  } catch {
+    return url
+  }
+}
+
+const repoName = (url) => cleanUrl(url).replace(/\/+$/, '').split('/').pop()
+
 function mapProject(project) {
-  const liveHref = cleanUrl(project.live_url)
-  const href = cleanUrl(project.github_url) || liveHref || '#'
+  const href = cleanUrl(project.github_url)
+  // Until a project has its own image or highlights in the admin, use the bundled ones.
+  const bundled = href ? siteData.projects.find((item) => repoName(item.href) === repoName(href)) : undefined
 
   return {
     name: project.name,
     category: project.category,
     description: project.description,
-    detail: project.detail || project.description,
     stack: project.technologies || [],
+    highlights: project.highlights?.length ? project.highlights : bundled?.highlights || [],
+    image: project.image_url || bundled?.image || '',
     href,
-    liveHref,
-    image: screenshotFor(project.github_url),
-    label: project.github_url
-      ? 'View repository'
-      : project.live_url
-        ? 'View live project'
-        : 'Project details',
-    mark: project.name
-      .split(' ')
-      .map((word) => word[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase(),
+    liveHref: cleanUrl(project.live_url),
+    featured: project.featured,
+  }
+}
+
+function mapProfile(data) {
+  if (!data?.name) return null
+  return {
+    name: data.name,
+    role: data.role,
+    experience: data.experience,
+    summary: data.summary,
+    about: data.about,
+    availability: data.availability,
+    location: data.location,
+    email: data.email,
+    phone: data.phone,
+    github: data.github_url,
+    linkedin: data.linkedin_url,
+    photo: data.photo_url,
+    resume: data.resume_url,
   }
 }
 
@@ -73,8 +99,7 @@ const mapEducation = (item) => ({
 export const fetchProjects = (signal) =>
   apiGet('/projects/', signal).then((data) => toList(data).map(mapProject))
 
-export const fetchFeaturedProjects = (signal) =>
-  apiGet('/projects/?featured=true', signal).then((data) => toList(data).map(mapProject))
+export const fetchProfile = (signal) => apiGet('/profile/', signal).then(mapProfile)
 
 export const fetchServices = (signal) =>
   apiGet('/services/', signal).then((data) => toList(data).map(mapService))

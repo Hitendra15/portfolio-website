@@ -1,6 +1,7 @@
 
 from django.contrib import admin
 from .models import (
+    SiteProfile,
     Project,
     Service,
     SkillCategory,
@@ -8,6 +9,19 @@ from .models import (
     Experience,
     Education,
 )
+
+
+@admin.register(SiteProfile)
+class SiteProfileAdmin(admin.ModelAdmin):
+    list_display = ("name", "role", "updated_at")
+    fieldsets = (
+        ("Introduction", {"fields": ("name", "role", "experience", "summary", "about", "availability")}),
+        ("Contact", {"fields": ("location", "email", "phone", "github_url", "linkedin_url")}),
+        ("Files", {"fields": ("photo_url", "resume_url")}),
+    )
+
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not SiteProfile.objects.exists()
 
 
 @admin.register(Project)
